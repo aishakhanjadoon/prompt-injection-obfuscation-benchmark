@@ -1,0 +1,8 @@
+{
+  "dataset": "S-Labs/prompt-injection-dataset",
+  "dataset_revision": "002a9dd18514abd021869823d6b0429b38606d99",
+  "seed": 42,
+  "python": "3.13.16",
+  "rows": 30,
+  "csv_sha256": "49cb946f7ebd4dfc87bea23a33ec54397b86a9d9830f85a47d8defe850299dc1"
+}
