@@ -1,0 +1,12 @@
+# Versions are not pinned because the archived run did not capture every
+# dependency version. See Environment.txt for the versions that were recorded.
+# Keep the runtime's working CUDA-enabled PyTorch installation.
+datasets
+transformers
+sentence-transformers
+evaluate
+xgboost
+scikit-learn
+pandas
+numpy
+matplotlib

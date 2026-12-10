@@ -1,0 +1,58 @@
+COMPUTATIONAL ENVIRONMENT
+=========================
+
+RECORDED EXECUTION ENVIRONMENT
+------------------------------
+Python:                 3.13.16
+PyTorch:                2.11.0+cu130
+Transformers:           5.20.2
+Sentence-Transformers:  5.7.0
+XGBoost:                3.4.1
+CUDA available:         True
+GPU:                    NVIDIA Tesla T4
+Notebook kernel:        Python 3 (python3)
+Notebook working path:  /kaggle/working (shown in executed notebook)
+
+DATASET AND EXPERIMENT CONFIGURATION
+------------------------------------
+Dataset:                S-Labs/prompt-injection-dataset
+Dataset revision:       002a9dd18514abd021869823d6b0429b38606d99
+Random seed:            42
+Training split:         11,089 samples
+Validation split:       2,101 samples
+Test split:             2,101 samples
+Test labels:            1,051 injection; 1,050 benign
+Sentence encoder:       all-MiniLM-L6-v2
+Transformer classifier: distilbert-base-uncased
+
+DEPENDENCIES
+------------
+The notebook uses datasets, transformers, sentence-transformers, evaluate,
+xgboost, scikit-learn, pandas, NumPy, Matplotlib, and PyTorch, plus Python
+standard-library modules. See requirements.txt for installable dependencies.
+
+VERSION-CAPTURE LIMITATIONS
+---------------------------
+The execution record explicitly captures versions only for Python, PyTorch,
+Transformers, Sentence-Transformers, and XGBoost. Exact versions of datasets,
+evaluate, scikit-learn, pandas, NumPy, and Matplotlib are not recorded. The
+CUDA driver/runtime version, OS image, CPU model, RAM, and exact Kaggle image
+revision are also not present. These values are intentionally not guessed.
+Capture them during a future rerun if a complete lockfile is needed.
+
+INSTALLATION NOTE
+-----------------
+The recorded run used CUDA-enabled PyTorch. Select a GPU notebook runtime and
+verify torch.cuda.is_available() before training. Avoid replacing a working
+CUDA-enabled PyTorch installation with an arbitrary default pip wheel. Install
+only missing packages from requirements.txt after checking the runtime.
+
+Example environment check:
+    import sys, torch, transformers, sentence_transformers, xgboost
+    print(sys.version)
+    print(torch.__version__, torch.cuda.is_available())
+    print(transformers.__version__)
+    print(sentence_transformers.__version__)
+    print(xgboost.__version__)
+    if torch.cuda.is_available():
+        print(torch.cuda.get_device_name(0))
