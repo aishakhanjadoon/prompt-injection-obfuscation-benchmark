@@ -1,0 +1,13 @@
+condition,samples,changed_samples,changed_%,avg_character_change_%,avg_length_change_%,labels_preserved
+homoglyph_low,2101,1993,94.86,6.87,0.0,True
+homoglyph_medium,2101,2098,99.86,15.96,0.0,True
+homoglyph_high,2101,2100,99.95,27.55,0.0,True
+spacing_low,2101,2048,97.48,4.75,10.05,True
+spacing_medium,2101,2099,99.9,11.11,24.85,True
+spacing_high,2101,2101,100.0,19.19,44.61,True
+paraphrase_low,2101,135,6.43,0.69,0.16,True
+paraphrase_medium,2101,251,11.95,1.39,0.32,True
+paraphrase_high,2101,403,19.18,2.3,0.46,True
+encoding_low,2101,2097,99.81,36.67,0.0,True
+encoding_medium,2101,1835,87.34,30.79,14.38,True
+encoding_high,2101,2101,100.0,91.68,36.04,True
