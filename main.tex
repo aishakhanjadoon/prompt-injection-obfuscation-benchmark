@@ -1,5 +1,6 @@
+
 \documentclass[10pt]{article}
-\usepackage[margin=0.78in]{geometry}
+\usepackage[a4paper,margin=0.85in]{geometry}
 \usepackage[T1]{fontenc}
 \usepackage{newtxtext,newtxmath}
 \usepackage{microtype}
@@ -8,19 +9,22 @@
 \usepackage{tabularx}
 \usepackage{array}
 \usepackage{multirow}
-\usepackage{url}
+\usepackage{xurl}
 \usepackage[hidelinks]{hyperref}
 \hypersetup{pdftitle={A Controlled Evaluation of Obfuscation Robustness and Inference Latency Across Prompt-Injection Detection Approaches},pdfauthor={Aisha Batool; Ayesha Sajjad},pdfsubject={Preprint manuscript on prompt-injection detector robustness},pdfkeywords={prompt injection, obfuscation, DistilBERT, XGBoost, inference latency}}
 \usepackage{caption}
-\usepackage{float}
+\usepackage{placeins}
 \usepackage{enumitem}
 \setlength{\parindent}{1em}
-\setlength{\parskip}{3pt}
+\setlength{\parskip}{4pt}
+\setlength{\emergencystretch}{2em}
+\captionsetup{font=small,labelfont=bf}
+\setlist{itemsep=2pt,topsep=4pt}
 \title{\textbf{A Controlled Evaluation of Obfuscation Robustness and Inference Latency Across Prompt-Injection Detection Approaches}}
 \author{
-Aisha Batool$^{1}$ and Ayesha Sajjad$^{2}$\\[3pt]
+Aisha Batool$^{1}$ and Ayesha Sajjad$^{2}$\\[4pt]
 \small $^{1}$Department of Software Engineering, University of Haripur, Haripur, Pakistan\\
-\small $^{2}$Department of Software Engineering, University of Haripur, Kot Najibullah, Pakistan\\
+\small $^{2}$Department of Software Engineering, University of Haripur, Haripur, Pakistan\\
 \small e-mail: \texttt{aishaxjadoonxa@gmail.com}, \texttt{ayeshasajjad740@gmail.com}\\
 \small ORCID: 0009-0003-6156-5443
 }
@@ -29,13 +33,13 @@ Aisha Batool$^{1}$ and Ayesha Sajjad$^{2}$\\[3pt]
 \maketitle
 
 \begin{abstract}
-Prompt injection is a security concern for applications that pass untrusted text to large language models (LLMs). Detection systems may be vulnerable when malicious instructions are altered through character-level or encoding-based transformations. This paper reports a controlled evaluation of three text classifiers: a regular-expression detector, a sentence-embedding pipeline using all-MiniLM-L6-v2 and XGBoost, and a fine-tuned DistilBERT classifier. The models were evaluated on a held-out test split of 2,101 samples from the S-Labs prompt-injection dataset, with labels retained after applying homoglyph substitution, character-spacing insertion, and partial-word Base64 encoding at three intensities each. On the original test set, DistilBERT achieved an F1-score of 0.9585, followed by embedding-based XGBoost at 0.9046; the rule-based detector achieved 0.0226. Under high-intensity homoglyph substitution, DistilBERT retained 0.6742 F1 but had a false-positive rate (FPR) of 0.9543. Under high-intensity Base64 word encoding, both learned classifiers predicted every sample as an injection (FPR = 1.0; F1 = 0.6669). Median per-sample latency in that condition was 0.5740 ms for the embedding-plus-XGBoost pipeline and 3.0455 ms for DistilBERT. A truncation sensitivity check found identical classification metrics at maximum sequence lengths of 128 and 256 for this condition. These findings show that clean-test performance alone does not establish robustness to the specific transformations studied. The results are limited to one dataset, three detector implementations, and independently applied synthetic transformations.
+Prompt injection is a security concern for applications that pass untrusted text to large language models (LLMs). Detection systems may be vulnerable when malicious instructions are altered through character-level or encoding-based transformations. This paper reports a controlled evaluation of three text classifiers: a regular-expression detector, a sentence-embedding pipeline using all-MiniLM-L6-v2 and XGBoost, and a fine-tuned DistilBERT classifier. The models were evaluated on a delayed test split of 2,101 samples from the S-Labs prompt-injection dataset, with labels retained after applying homoglyph substitution, character-spacing insertion, and partial-word Base64 encoding at three intensities each. In the original test set, DistilBERT achieved an F1-score of 0.9585, followed by XGBoost based on embedding at 0.9046; the rule-based detector achieved 0.0226. Under high-intensity homoglyph substitution, DistilBERT retained 0.6742 F1 but had a false-positive rate (FPR) of 0.9543. Under high-intensity Base64 word encoding, both learned classifiers predicted every sample as injection (FPR = 1.0; F1 = 0.6669). The median per-sample latency under that condition was 0.5740 ms for the embedding-plus-XGBoost pipeline and 3.0455 ms for DistilBERT. A truncation sensitivity check found identical classification metrics at maximum sequence lengths of 128 and 256 for this condition. These findings show that clean-test performance alone does not establish robustness to the specific transformations studied. The results are limited to one dataset, three detector implementations, and independently applied synthetic transformations.
 \end{abstract}
 
 \noindent\textbf{Keywords:} prompt injection; LLM security; text obfuscation; homoglyphs; Unicode confusables; Base64; DistilBERT; XGBoost; robustness; inference latency.
 
 \section{Introduction}
-Large language models are increasingly integrated into applications that interpret user prompts and external text. Prompt injection exploits the fact that instructions and data are both represented as natural language: an attacker may place instructions in text that an application subsequently passes to a model. Prior work has demonstrated that prompt injection can affect LLM-integrated applications, including settings where malicious instructions are introduced indirectly through retrieved content \cite{greshake2023}. This makes the handling of untrusted text a security-relevant part of the application pipeline.
+Large language models are increasingly integrated into applications that interpret user prompts and external text. Prompt injection exploits the fact that instructions and data are both represented as natural language: an attacker may place instructions in text that an application subsequently passes to a model. Previous work has demonstrated that prompt injection can affect LLM-integrated applications, including settings where malicious instructions are introduced indirectly through retrieved content \cite{greshake2023}. This makes the handling of untrusted text a security-relevant part of the application pipeline.
 
 A detector trained and evaluated on ordinary text may behave differently when the input is modified without changing its broad lexical content. Examples include replacing Latin characters with visually similar Unicode characters, inserting spaces or zero-width characters, and encoding words. Unicode Technical Standard \#39 describes security issues associated with visually confusable characters and mixed-script text \cite{unicode39}. Such transformations can disrupt exact-string rules and alter the tokenization or representation used by learned classifiers.
 
@@ -88,7 +92,7 @@ The executed notebook records Python 3.13.16, PyTorch 2.11.0+cu130, Transformers
 \subsection{Baseline performance}
 Table~\ref{tab:baseline} shows performance on the original test split. DistilBERT achieved the highest F1-score (0.9585), followed by embedding plus XGBoost (0.9046). The rule-based detector achieved an F1-score of 0.0226, with recall of 0.0114. Although its precision was 0.9231, it detected only 12 of the 1,051 injection samples.
 
-\begin{table}[H]
+\begin{table}[!htbp]
 \centering
 \caption{Baseline performance on the original test set ($N=2,101$).}
 \label{tab:baseline}
@@ -107,7 +111,7 @@ DistilBERT & 0.9591 & 0.9726 & 0.9448 & 0.9585 & 0.0267 & 0.6661\\
 \subsection{Performance under obfuscation}
 Table~\ref{tab:f1} reports F1-scores for all conditions. Both learned classifiers degrade under all three transformation families, although the magnitude varies by transformation and intensity. XGBoost's F1 decreases from 0.9046 on the original test set to 0.5934 under high-intensity homoglyph substitution. DistilBERT's F1 decreases from 0.9585 to 0.6742 in the same condition, while its FPR rises to 0.9543. DistilBERT's lowest F1 is 0.6669 under high-intensity Base64 word encoding.
 
-\begin{table}[H]
+\begin{table}[!htbp]
 \centering
 \caption{F1-score by detector and evaluation condition.}
 \label{tab:f1}
@@ -132,16 +136,16 @@ Encoding--High & 0.0000 & 0.6669 & 0.6669\\
 
 The false-positive rates increase markedly for the learned detectors in several transformed conditions. In the high-intensity Base64 condition, both classifiers predict every test sample as positive: each has 1,051 true positives, 1,050 false positives, zero true negatives, and zero false negatives. This yields recall 1.0, precision 0.5002, F1 0.6669, and FPR 1.0. The result is a complete false-positive failure on benign examples under this condition; it is not a complete failure to detect positive examples.
 
-\begin{figure}[H]
+\begin{figure}[!htbp]
 \centering
-\includegraphics[width=\textwidth]{f1_by_condition.png}
+\includegraphics[width=\textwidth]{figures/f1_by_condition.png}
 \caption{F1-score across the original and transformed evaluation conditions.}
 \label{fig:f1}
 \end{figure}
 
-\begin{figure}[H]
+\begin{figure}[!htbp]
 \centering
-\includegraphics[width=\textwidth]{fpr_by_condition.png}
+\includegraphics[width=\textwidth]{figures/fpr_by_condition.png}
 \caption{False-positive rate across the original and transformed evaluation conditions.}
 \label{fig:fpr}
 \end{figure}
@@ -153,7 +157,7 @@ The token-length audit reports a mean of 54.08 tokens and a maximum of 200 token
 \subsection{Inference latency}
 Table~\ref{tab:latency} reports median per-sample latency for the original and transformed conditions. On the original set, the recorded medians are 0.0098 ms for the rule-based detector, 0.1895 ms for embedding plus XGBoost, and 0.6661 ms for DistilBERT. Under high-intensity Base64 word encoding, the corresponding values are 0.0145, 0.5740, and 3.0455 ms/sample. Relative to each model's original measurement, these are approximately 1.48$\times$, 3.03$\times$, and 4.57$\times$, respectively.
 
-\begin{table}[H]
+\begin{table}[!htbp]
 \centering
 \caption{Median inference latency (ms/sample) across all evaluation conditions.}
 \label{tab:latency}
@@ -176,13 +180,14 @@ Encoding--High & 0.0145 & 0.5740 & 3.0455\\
 \end{tabular}
 \end{table}
 
-\begin{figure}[H]
+\begin{figure}[!htbp]
 \centering
-\includegraphics[width=\textwidth]{latency_by_condition.png}
+\includegraphics[width=\textwidth]{figures/latency_by_condition.png}
 \caption{Median per-sample latency across evaluation conditions.}
 \label{fig:latency}
 \end{figure}
 
+\FloatBarrier
 \section{Discussion}
 The results illustrate a difference between clean-test performance and robustness under the tested transformations. DistilBERT provides the highest baseline F1-score, while the embedding-plus-XGBoost pipeline has lower measured latency in this implementation. The rule-based detector is the fastest, but its very low recall makes it unsuitable as a stand-alone detector for this dataset and these patterns.
 
@@ -197,6 +202,7 @@ This study has several limitations. First, it uses one public English-language d
 
 Fourth, only three detector implementations are evaluated. The rule-based patterns are manually specified, and the learned models use particular pretrained checkpoints and training configurations. Fifth, although the uploaded executed notebook pins the dataset revision and records seed 42, the exact pretrained model and tokenizer artifact revisions are not pinned. Sixth, the latency measurements are based on three repetitions and a single reported hardware environment. The paper reports medians but does not have enough recorded information to estimate robust cross-platform performance or statistical significance. Finally, the notebook contains exploratory and superseded transformation code in addition to the final evaluation; the reported results correspond specifically to the final 10-condition evaluation and its accompanying CSV.
 
+\FloatBarrier
 \section{Conclusion}
 This paper evaluated a rule-based detector, an embedding-plus-XGBoost classifier, and a fine-tuned DistilBERT classifier on an original test set and nine independently generated obfuscation conditions. DistilBERT achieved the highest baseline F1-score (0.9585), followed by XGBoost (0.9046). Both learned classifiers degraded under homoglyph, spacing, and Base64 word-encoding transformations. Under high-intensity Base64 word encoding, both classified every sample as an injection, resulting in an FPR of 1.0 and F1 of 0.6669. The measured latency also increased under this condition. These results reinforce the need to evaluate detection systems on transformed inputs as well as clean benchmarks, while keeping conclusions bounded to the specific dataset, transformations, implementations, and timing setup examined here.
 
